@@ -254,7 +254,7 @@ def validate_changes(raw: dict, stats: list[dict]) -> tuple[list[dict], list[str
             item["list"] = target
         accepted.append(item)
 
-    large = any(cnt > LIMITS["per_category_ratio"] * max(entries.get(cat, 0), 1)
+    large = any(cnt >= 10 and cnt > LIMITS["per_category_ratio"] * max(entries.get(cat, 0), 1)
                 for cat, cnt in per_cat.items())
     return accepted, rejected, large
 
