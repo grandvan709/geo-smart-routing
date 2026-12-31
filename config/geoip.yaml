@@ -1,0 +1,62 @@
+# Источники для geoip.dat.
+#
+# Типы источников (ключ в элементе sources):
+#   asn:                [13335, ...]   — announced-prefixes из stat.ripe.net
+#   url:                "https://..."  — текстовый список CIDR (по одному в строке, # — комментарий)
+#   file:               "data/..."     — локальный файл со списком CIDR
+#   loyalsoldier_geoip: "RU"           — категория из Loyalsoldier geoip.dat (GeoIP2-based)
+#   sdr:                730            — IP-релеи Steam SDR (GetSDRConfig, appid)
+#
+# В файл geoip.dat попадает ОДНА категория на имя (все источники объединяются и
+# агрегируются). Одна сущность = одно имя в обоих файлах: geoip:steam + geosite:steam.
+
+categories:
+  private:
+    sources:
+      - file: data/geoip-custom/private.txt
+
+  ru:
+    # Вариант A: чистые геобазы, без вычитаний (пересечения решает порядок правил).
+    sources:
+      - loyalsoldier_geoip: RU
+      - url: https://www.ipdeny.com/ipblocks/data/aggregated/ru-aggregated.zone
+      - file: data/geoip-custom/ru.txt
+
+  rkn-blocked:
+    sources:
+      - url: https://antifilter.download/list/ipsum.lst
+      - url: https://raw.githubusercontent.com/1andrevich/Re-filter-lists/main/ipsum.lst
+      - file: data/geoip-custom/rkn-blocked.txt
+
+  cloudflare:
+    sources:
+      - asn: [13335]
+      - url: https://www.cloudflare.com/ips-v4
+      - url: https://www.cloudflare.com/ips-v6
+
+  google:
+    sources:
+      - asn: [15169, 36040, 396982]
+
+  telegram:
+    sources:
+      - asn: [62041, 211157, 59930]
+
+  meta:
+    sources:
+      - asn: [32934]
+
+  twitter:
+    sources:
+      - asn: [13414, 35995]
+
+  geoblock:
+    # Apple (Adobe/Spotify/OpenAI/Anthropic живут за CDN -> покрыты geosite:geoblock)
+    sources:
+      - asn: [714, 6185]
+
+  steam:
+    sources:
+      - asn: [32590]
+      - sdr: 730
+      - file: data/geoip-custom/steam.txt

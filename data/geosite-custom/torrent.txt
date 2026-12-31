@@ -1,0 +1,28 @@
+# geosite:torrent — трекеры и торрент-сайты.
+# У Loyalsoldier категории torrent нет, поэтому список свой.
+# Политика: block на серверах, direct в клиентских профилях (см. config/policy.yaml).
+# Формат v2fly domain-list-community.
+
+# Трекеры (DHT/анонсеры)
+tracker.opentrackr.org
+open.tracker.thepiratebay.org
+thepiratebay.org
+tpb.party
+
+# Торрент-сайты / трекеры
+rutracker.org
+rutracker.net
+rutracker.me
+nnmclub.to
+rutor.info
+rutor.org
+kinozal.tv
+kinozal.guru
+megapeer.org
+tapochek.net
+piratbit.org
+btdig.com
+1337x.to
+yts.mx
+limetorrents.lol
+torrentz2.eu

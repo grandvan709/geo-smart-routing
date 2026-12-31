@@ -1,0 +1,65 @@
+# Политика роутинга Geo Smart Routing — единый источник правды.
+#
+#   categories — к какой политике (direct / proxy / block) относится категория.
+#   priority   — порядок применения правил в Xray-конфиге (сверху вниз, первое
+#                совпадение выигрывает). Каждая категория из geoip.yaml /
+#                geosite.yaml должна быть указана в categories и ровно один раз
+#                встречаться в priority (проверяет scripts/validate.py).
+#
+# ГЛАВНОЕ ПРАВИЛО: proxy-категории идут ВЫШЕ direct-категорий, поэтому пересечение
+# (например rkn-blocked ∩ ru) уходит в proxy — приоритетом правил, без вычитаний.
+#
+# default_policy = direct: в туннель уходит только то, что явно перечислено
+# в proxy-категориях.
+
+default_policy: direct
+
+categories:
+  geosite:
+    category-ads-all: block
+    win-spy: block
+    torrent: block          # на серверах block, в клиентских профилях допустимо direct
+    rkn-blocked: proxy
+    geoblock: proxy
+    youtube: proxy
+    telegram: proxy
+    google: proxy
+    cloudflare: proxy
+    meta: proxy
+    twitter: proxy
+    github: proxy
+    twitch-ads: proxy
+    steam: direct
+    epicgames: direct
+    riot: direct
+    blizzard: direct
+    escapefromtarkov: direct
+    faceit: direct
+    ea: direct
+    ubisoft: direct
+    gog: direct
+    twitch: direct
+    whitelist: direct
+    ru: direct
+  geoip:
+    private: direct
+    rkn-blocked: proxy
+    geoblock: proxy
+    google: proxy
+    telegram: proxy
+    cloudflare: proxy
+    meta: proxy
+    twitter: proxy
+    steam: direct
+    ru: direct
+
+# Порядок правил. Блоки идут сверху вниз; категории одного блока в Xray-шаблоне
+# перечисляются одним правилом (geosite:... в domain, geoip:... в ip).
+priority:
+  - [category-ads-all, win-spy]                # block
+  - [torrent]                                  # block (server) / direct (client)
+  - [private]                                  # direct
+  - [rkn-blocked, geoblock, youtube, telegram, google, cloudflare, meta, twitter, github, twitch-ads]   # proxy
+  - [steam, epicgames, riot, blizzard, escapefromtarkov, faceit, ea, ubisoft, gog]                      # games -> direct (переключаемо в proxy)
+  - [whitelist, ru]                            # direct (RU)
+  - [twitch]                                   # direct (не игры, но политика direct)

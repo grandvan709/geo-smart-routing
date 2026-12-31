@@ -1,0 +1,66 @@
+name: build
+
+# 03:10 UTC ежедневно + на push в main + на PR (только проверки) + вручную.
+on:
+  schedule:
+    - cron: "10 3 * * *"
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install deps
+        run: python -m pip install --upgrade pip pyyaml
+
+      - name: Previous MANIFEST (для дельты)
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .cache
+          url=$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" \
+            --jq '.assets[] | select(.name=="MANIFEST.json") | .url' 2>/dev/null || true)
+          if [ -n "$url" ]; then
+            gh api -H "Accept: application/octet-stream" "$url" > .cache/prev-manifest.json || true
+          fi
+
+      - name: Build (geoip.dat + geosite.dat)
+        run: python scripts/build_all.py
+
+      - name: Validate
+        run: python scripts/validate.py
+
+      - name: Coverage tests
+        run: python scripts/check_coverage.py
+
+      - name: Xray smoke test
+        run: python scripts/xray_smoke.py
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: geo-release
+          path: release/
+
+      - name: Publish release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/publish_release.sh

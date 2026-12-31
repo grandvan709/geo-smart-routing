@@ -1,0 +1,7 @@
+# geoip:steam — ручные добавки (CIDR) к сетям Steam.
+# Основное: AS32590 (RIPEstat announced-prefixes) + SDR-релеи (GetSDRConfig appid=730,
+# 222 IP: 143 в AS32590, 79 у партнёров — китайские POP и др.).
+# Политика: direct (games, переключаемо в proxy).
+# Формат: по одному CIDR в строке.
+#
+# Сюда — новые подсети Valve/Steam, если их ещё нет в AS32590/SDR.

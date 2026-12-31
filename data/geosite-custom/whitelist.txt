@@ -1,0 +1,39 @@
+# geosite:whitelist — БС-сервисы РФ, которых нет в категориях Loyalsoldier
+# (из Loyalsoldier берутся YANDEX, VK, MAILRU, OZON, WILDBERRIES, SBER, MEGAFON, DZEN).
+#
+# whitelist — это подмножество direct-политики: «понимать, что вот это — наши базовые
+# сервисы». Политика: direct. Формат v2fly domain-list-community.
+
+# Банки
+tinkoff.ru
+tinkoff.com
+tinkoffjournal.ru
+alfabank.ru
+alfabank.com
+alfadirect.ru
+vtb.ru
+vtb24.ru
+psbank.ru
+gazprombank.ru
+open.ru
+raiffeisen.ru
+rshb.ru
+mkb.ru
+sovcombank.ru
+
+# Госуслуги / госсайты
+gosuslugi.ru
+nalog.ru
+nalog.gov.ru
+mos.ru
+
+# Операторы связи
+mts.ru
+beeline.ru
+tele2.ru
+t2.ru
+yota.ru
+sbermobile.ru
+
+# Мессенджер MAX (VK)
+max.ru

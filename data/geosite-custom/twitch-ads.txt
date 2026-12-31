@@ -1,0 +1,7 @@
+# geosite:twitch-ads — рекламные домены Twitch (политика: proxy).
+# Сам twitch.tv при этом direct (см. config/policy.yaml: twitch -> direct).
+# Список предварительный (MVP), уточняется по факту (этап ИИ-аудита).
+
+ads.twitch.tv
+countess.twitch.tv
+video-ads.twitch.tv

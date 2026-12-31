@@ -1,0 +1,6 @@
+# geosite:geoblock — точечные добавки к geoblock.
+# Основное берётся из Loyalsoldier: APPLE, ADOBE, SPOTIFY, OPENAI, ANTHROPIC, OCULUS.
+# Политика: proxy (ресурсы, которые сами не пускают РФ).
+# Формат v2fly domain-list-community.
+#
+# (пусто — добавляйте сюда домены сервисов, блокирующих РФ, которых нет в списках выше)

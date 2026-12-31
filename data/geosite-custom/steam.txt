@@ -1,0 +1,6 @@
+# geosite:steam — ручные добавки к категории Steam (основное — из Loyalsoldier STEAM,
+# 61 запись: steampowered.com, steamcommunity.com, steamstatic.com, steamcontent.com,
+# steam-chat.com, valvesoftware.com, dota2.com, s.team, steam.tv, …).
+# Политика: direct (games, переключаемо в proxy).
+#
+# Сюда — то, что забыли в upstream (например, новые домены Valve).

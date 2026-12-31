@@ -1,0 +1,4 @@
+# geoip:ru — ручные добавки (CIDR) к RU-префиксам.
+# Основное: Loyalsoldier geoip.dat RU (GeoIP2-based) + ipdeny ru-aggregated.
+# Политика: direct. Вариант A: без вычитаний (пересечения решает порядок правил).
+# Формат: по одному CIDR в строке.

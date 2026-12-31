@@ -1,0 +1,118 @@
+# Источники для geosite.dat.
+#
+# Типы источников:
+#   loyalsoldier: [CATEGORY, ...]  — категории из Loyalsoldier geosite.dat (v2fly DLC + свои)
+#   url:          "https://..."    — текстовый список доменов (по одному в строке, # — комментарий)
+#   file:         "data/..."       — локальный файл в формате v2fly domain-list-community
+#                                    (domain:/full:/keyword:/regexp:; include: запрещён)
+#
+# Одна сущность = одно имя в обоих файлах: geosite:steam + geoip:steam.
+
+categories:
+  ru:
+    sources:
+      - loyalsoldier: [CATEGORY-RU]
+      - file: data/geosite-custom/ru.txt
+
+  whitelist:
+    # БС-сервисы РФ: Яндекс, VK, Mail.ru, Ozon, WB, Сбер, Мегафон, Дзен + свои (банки/операторы/MAX)
+    sources:
+      - loyalsoldier: [YANDEX, VK, MAILRU, OZON, WILDBERRIES, SBER, MEGAFON, DZEN]
+      - file: data/geosite-custom/whitelist.txt
+
+  category-ads-all:
+    sources:
+      - loyalsoldier: [CATEGORY-ADS-ALL]
+
+  win-spy:
+    sources:
+      - loyalsoldier: [WIN-SPY]
+
+  torrent:
+    sources:
+      - file: data/geosite-custom/torrent.txt
+
+  rkn-blocked:
+    sources:
+      - url: https://raw.githubusercontent.com/1andrevich/Re-filter-lists/main/domains_all.lst
+      - url: https://raw.githubusercontent.com/1andrevich/Re-filter-lists/main/community.lst
+      - url: https://community.antifilter.download/list/domains.lst
+      - file: data/geosite-custom/rkn-blocked.txt
+
+  youtube:
+    sources:
+      - loyalsoldier: [YOUTUBE]
+
+  telegram:
+    sources:
+      - loyalsoldier: [TELEGRAM]
+
+  google:
+    sources:
+      - loyalsoldier: [GOOGLE, GOOGLE-PLAY]
+
+  cloudflare:
+    sources:
+      - loyalsoldier: [CLOUDFLARE]
+
+  meta:
+    sources:
+      - loyalsoldier: [FACEBOOK, INSTAGRAM, WHATSAPP]
+
+  twitter:
+    sources:
+      - loyalsoldier: [TWITTER]
+
+  github:
+    sources:
+      - loyalsoldier: [GITHUB]
+
+  twitch:
+    sources:
+      - loyalsoldier: [TWITCH]
+
+  twitch-ads:
+    sources:
+      - file: data/geosite-custom/twitch-ads.txt
+
+  geoblock:
+    sources:
+      - loyalsoldier: [APPLE, ADOBE, SPOTIFY, OPENAI, ANTHROPIC, OCULUS]
+      - file: data/geosite-custom/geoblock.txt
+
+  steam:
+    sources:
+      - loyalsoldier: [STEAM]
+      - file: data/geosite-custom/steam.txt
+
+  epicgames:
+    sources:
+      - loyalsoldier: [EPICGAMES]
+
+  riot:
+    sources:
+      - loyalsoldier: [RIOT]
+
+  blizzard:
+    sources:
+      - loyalsoldier: [BLIZZARD]
+
+  escapefromtarkov:
+    sources:
+      - loyalsoldier: [ESCAPEFROMTARKOV]
+
+  faceit:
+    sources:
+      - loyalsoldier: [FACEIT]
+
+  ea:
+    sources:
+      - loyalsoldier: [EA, ORIGIN]
+
+  ubisoft:
+    sources:
+      - loyalsoldier: [UBISOFT]
+
+  gog:
+    sources:
+      - loyalsoldier: [GOG]

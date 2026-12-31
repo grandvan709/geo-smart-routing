@@ -1,0 +1,7 @@
+# geosite:rkn-blocked — ручные добавки к списку РКН-блокировок.
+# Основное — из Re:filter (domains_all.lst, community.lst) и antifilter community domains.
+# Политика: proxy; правило стоит ВЫШЕ ru (перебивает direct приоритетом).
+# Формат v2fly domain-list-community.
+#
+# Сюда — домены, которые РКН блокирует, но которых нет в автосписках
+# (и которые не покрыты категориями youtube/telegram/google/cloudflare/meta/twitter/github).

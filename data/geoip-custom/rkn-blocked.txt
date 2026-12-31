@@ -1,0 +1,4 @@
+# geoip:rkn-blocked — ручные добавки (CIDR) к IP-списку РКН-блокировок.
+# Основное: antifilter ipsum.lst + Re:filter ipsum.lst.
+# Политика: proxy; правило стоит выше geoip:ru.
+# Формат: по одному CIDR в строке.

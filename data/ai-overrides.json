@@ -1,0 +1,4 @@
+{
+  "_comment": "Изменения, внесённые ИИ-аудитом (или вручную поверх автосписков). Применяются при сборке ПОСЛЕ всех источников. Схема: {\"changes\": [{\"op\": \"add|remove|move\", \"list\": \"geosite/<cat>\"|\"geoip/<cat>\", \"value\": \"domain:example.com\"|\"cidr:1.2.3.0/24\", \"reason\": \"...\", \"source\": \"...\", \"confidence\": \"high|medium|low\", \"date\": \"YYYY-MM-DD\"}]}",
+  "changes": []
+}

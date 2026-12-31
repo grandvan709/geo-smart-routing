@@ -1,0 +1,45 @@
+# Жёсткие гейты валидатора (scripts/validate.py).
+#
+# Размеры файлов — байты. Ориентир: Loyalsoldier geosite.dat ≈ 12.8 МБ (1577 категорий),
+# geoip.dat ≈ 16.8 МБ (261 категория). Мы держим только нужные категории и обязаны
+# быть заметно меньше.
+
+geoip_dat_max_bytes: 2097152        # 2 MiB (сейчас ≈ 0.7 МБ)
+geosite_dat_max_bytes: 9437184      # 9 MiB (сейчас ≈ 7.7 МБ; Loyalsoldier ≈ 12.8 МБ)
+
+# Лимиты на количество записей в категории.
+geosite_category_max_entries:
+  category-ads-all: 250000
+  rkn-blocked: 120000
+  geoblock: 5000
+  whitelist: 5000
+  ru: 10000
+  youtube: 2000
+  google: 3000
+  meta: 2000
+  default: 100000
+
+geoip_category_max_entries:
+  rkn-blocked: 60000
+  ru: 40000
+  cloudflare: 8000
+  google: 8000
+  steam: 2000
+  default: 20000
+
+# Минимумы — страховка от «пустого» источника (если upstream отвалился).
+geosite_category_min_entries:
+  ru: 500
+  youtube: 50
+  telegram: 10
+  google: 300
+  rkn-blocked: 10000
+  category-ads-all: 10000
+
+geoip_category_min_entries:
+  ru: 5000
+  rkn-blocked: 5000
+  google: 500
+  cloudflare: 500
+  steam: 20
+  private: 5
