@@ -1,4 +1,257 @@
 {
   "_comment": "Изменения, внесённые ИИ-аудитом (или вручную поверх автосписков). Применяются при сборке ПОСЛЕ всех источников. Схема: {\"changes\": [{\"op\": \"add|remove|move\", \"list\": \"geosite/<cat>\"|\"geoip/<cat>\", \"value\": \"domain:example.com\"|\"cidr:1.2.3.0/24\", \"reason\": \"...\", \"source\": \"...\", \"confidence\": \"high|medium|low\", \"date\": \"YYYY-MM-DD\"}]}",
-  "changes": []
+  "changes": [
+    {
+      "op": "remove",
+      "value": "domain:telegram-cdn.org",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/telegram",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:cloudflarechina.cn",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/cloudflare",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:appleappstore.cn",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/geoblock",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:sharavoz.link",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:praspec-xxyrrhi.top",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:rf.joporn.tv",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:zapchastichery.ru",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:etherluxbitcore-system.com",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:sko-vils.online",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:tv5.tv-online.icu",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:neozeo.ru",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:koreangay.click",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:mugalun.online",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:neftyanik-surgut.ru",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:wealthcrescent.com",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:gidonline.day",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:allmedtech.ru",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:a4e8s8k3.map2.ssl.hwcdn.net",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/steam",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:steam.ru.qtlglb.com",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/steam",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:championshipseriesleague.com",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/riot",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:ulol.com",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/riot",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:riotgames.tv",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/riot",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:blizzard.nefficient.co.kr",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/blizzard",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:ssl-lvlt.cdn.ea.com",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/ea",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:ubistatic12-a.akamaihd.net",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/ubisoft",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:ubistatic13-a.akamaihd.net",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/ubisoft",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:ubistatic15-a.akamaihd.net",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/ubisoft",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:gog-cdn-lumen.secure2.footprint.net",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/gog",
+      "confidence": "high",
+      "date": "2026-12-31"
+    }
+  ]
 }
