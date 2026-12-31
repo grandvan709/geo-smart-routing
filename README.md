@@ -206,6 +206,24 @@ data/ai-overrides.json -> правки ИИ-аудита (та же точка �
 `value` — `domain:...` (geosite) или `cidr:...` (geoip). Применяется при сборке, аудит-след
 остаётся в файле.
 
+## ИИ-аудит (DeepSeek)
+
+Ежедневно в 03:40 UTC (после сборки) — `.github/workflows/ai-audit.yml` → `scripts/ai_audit.py`:
+
+1. собирает сводку: категории (записи/дельта к прошлому `MANIFEST.json`), `data/requests.txt`,
+   случайную выборку «мёртвых» доменов (NXDOMAIN, по 25 на изменяемую категорию);
+2. спрашивает DeepSeek (`deepseek-chat`, промпт — `scripts/prompts/ai_audit.md`) строгим JSON-патчем;
+3. валидирует: белый список категорий (`ALLOWED_GEOSITE` / `ALLOWED_GEOIP` в скрипте — `ru`,
+   `whitelist`, `private`, `category-ads-all`, `win-spy`, `torrent` менять нельзя),
+   лимиты за прогон (≤50 add / ≤50 remove / ≤10 move), формат `value`;
+4. применяет в `data/ai-overrides.json` (если `confidence != low`) → `build_all` + `validate` +
+   `check_coverage`; при ошибке — откат;
+5. коммитит в `main` (или PR, если правки >10 % категории), отчёт в Telegram (опционально).
+
+Секреты репозитория: **`DEEPSEEK_API_KEY`** (обязателен), `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`
+(опционально). Предохранитель: `AI_AUDIT_MAX_TOKENS` (по умолчанию 60000) — если прогон съел больше,
+правки не применяются. Локально: `DEEPSEEK_API_KEY=... python scripts/ai_audit.py --dry-run`.
+
 ## Локальный запуск
 
 Нужен Python 3.11+ (для сборки/валидации) и `pip install pyyaml`; Xray для smoke-теста
