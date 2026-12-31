@@ -252,6 +252,87 @@
       "list": "geosite/gog",
       "confidence": "high",
       "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:facebook.br",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/meta",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:catbux.biz",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:ledboom86.ru",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:gm38.ru",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:xn----jtbamgduerbnajgel.xn--p1ai",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:traffic-dxn.com",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:megaways5.com",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:f3b7q2p3.ssl.hwcdn.net",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/steam",
+      "confidence": "high",
+      "date": "2026-12-31"
+    },
+    {
+      "op": "remove",
+      "value": "domain:steam.naeu.qtlglb.com",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/steam",
+      "confidence": "high",
+      "date": "2026-12-31"
     }
   ]
 }
