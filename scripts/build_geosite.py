@@ -125,6 +125,8 @@ def build() -> tuple[dict[str, list[Rule]], dict]:
 
     for name in result:
         result[name] = merge_rules(result[name])
+        if name in stats:
+            stats[name]["entries"] = len(result[name])
     return result, stats
 
 

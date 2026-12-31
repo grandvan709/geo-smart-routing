@@ -119,6 +119,10 @@ def build() -> tuple[dict[str, list], dict]:
 
     for name in result:
         result[name] = collapse_networks(result[name])
+        if name in stats:
+            stats[name]["entries"] = len(result[name])
+            stats[name]["v4"] = sum(1 for n in result[name] if n.version == 4)
+            stats[name]["v6"] = sum(1 for n in result[name] if n.version == 6)
     return result, stats
 
 
