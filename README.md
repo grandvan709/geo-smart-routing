@@ -221,7 +221,8 @@ data/ai-overrides.json -> правки ИИ-аудита (та же точка �
 5. коммитит в `main` (или PR, если правки >10 % категории), отчёт в Telegram (опционально).
 
 Секреты репозитория: **`DEEPSEEK_API_KEY`** (обязателен), `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`
-(опционально). Предохранитель: `AI_AUDIT_MAX_TOKENS` (по умолчанию 60000) — если прогон съел больше,
+(+ опционально `TELEGRAM_THREAD_ID` — id темы/топика в супергруппе, уходит как `message_thread_id`).
+Предохранитель: `AI_AUDIT_MAX_TOKENS` (по умолчанию 60000) — если прогон съел больше,
 правки не применяются. Локально: `DEEPSEEK_API_KEY=... python scripts/ai_audit.py --dry-run`.
 
 ## Локальный запуск

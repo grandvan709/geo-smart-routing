@@ -318,11 +318,14 @@ def make_report(result: dict, raw: dict, accepted: list, rejected: list) -> str:
 def notify_telegram(text: str) -> None:
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     chat = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    thread = os.environ.get("TELEGRAM_THREAD_ID", "").strip()
     if not token or not chat:
         return
     try:
-        body = json.dumps({"chat_id": chat, "text": text[:4000],
-                           "disable_web_page_preview": True}).encode("utf-8")
+        payload = {"chat_id": chat, "text": text[:4000], "disable_web_page_preview": True}
+        if thread:
+            payload["message_thread_id"] = int(thread)
+        body = json.dumps(payload).encode("utf-8")
         req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=body,
                                      headers={"Content-Type": "application/json"})
         urllib.request.urlopen(req, timeout=30).read()
