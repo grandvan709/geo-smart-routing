@@ -1,11 +1,11 @@
 name: build
 
-# 03:10 UTC ежедневно + на push в main + на PR (только проверки) + вручную.
+# 03:10 UTC ежедневно + на push в master + на PR (только проверки) + вручную.
 on:
   schedule:
     - cron: "10 3 * * *"
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
   workflow_dispatch:
 
@@ -60,7 +60,7 @@ jobs:
           path: release/
 
       - name: Publish release
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/publish_release.sh

@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Публикация сборки в GitHub Releases.
+# Публикация сборки в GitHub Releases — ВСЕГДА ОДИН актуальный тег и релиз.
 #
-#   - один релиз в сутки: тег vYYYY.MM.DD;
+#   - тег: vYYYY.MM.DD (сегодняшний, UTC);
 #   - ассеты: geoip.dat, geosite.dat, *.sha256sum, MANIFEST.json
 #     (имена и суффиксы .sha256sum — как ждёт roscomvpn-geo-sync);
-#   - повторный запуск в тот же день обновляет ассеты (--clobber);
-#   - если sha256 не изменились — релиз не трогаем.
+#   - если релиз за сегодня уже есть и sha256 не изменились — ассеты не трогаем;
+#   - все прочие релизы (и их теги) удаляются: в репозитории остаётся ровно один
+#     релиз — актуальный (releases/latest/download/... всегда указывает на свежие файлы).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -36,14 +37,22 @@ if gh release view "$TAG" >/dev/null 2>&1; then
     fi
   done
   if [ "$same" = "1" ]; then
-    echo "Изменений нет: sha256 совпадают с релизом $TAG — пропускаю публикацию"
-    exit 0
+    echo "Ассеты не изменились: sha256 совпадают с релизом $TAG"
+  else
+    echo "Обновляю релиз $TAG"
+    gh release upload "$TAG" "${ASSETS[@]}" --clobber
   fi
-  echo "Обновляю релиз $TAG"
-  gh release upload "$TAG" "${ASSETS[@]}" --clobber
 else
   echo "Создаю релиз $TAG"
   gh release create "$TAG" "${ASSETS[@]}" \
     --title "geo dat $TAG" \
     --generate-notes
 fi
+
+# Удаляем все прочие релизы и их теги — остаётся только актуальный.
+while read -r old; do
+  [ -z "$old" ] && continue
+  echo "Удаляю старый релиз/тег: $old"
+  gh release delete "$old" --yes --cleanup-tag || echo "  (не удалось удалить $old)"
+done < <(gh release list --limit 100 --json tagName --jq '.[].tagName' | grep -vx "$TAG" || true)
+

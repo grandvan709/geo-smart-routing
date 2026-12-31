@@ -11,7 +11,8 @@
 
 ## Что публикуется
 
-В [Releases](https://github.com/grandvan709/geo-smart-routing/releases) (тег `vYYYY.MM.DD`, один релиз в сутки):
+В [Releases](https://github.com/grandvan709/geo-smart-routing/releases) — всегда **один актуальный релиз**
+(тег `vYYYY.MM.DD`; прежние релизы и их теги удаляются при каждой публикации):
 
 | Ассет | Что это |
 |---|---|
@@ -175,7 +176,7 @@ data/ai-overrides.json -> правки ИИ-аудита (та же точка �
 | `scripts/validate.py` | гейты: парсинг, категории vs конфиг, политика/приоритеты, лимиты, конфликты, согласованность MANIFEST |
 | `scripts/check_coverage.py` | эталонные проверки из `tests/expected.yaml` (домены/адреса → ожидаемая категория/политика) |
 | `scripts/xray_smoke.py` | скачивает Xray и гоняет `xray run -test` на конфиге со **всеми** категориями |
-| `scripts/publish_release.sh` | релиз `vYYYY.MM.DD` (ассеты + `.sha256sum`), не публикует, если sha256 не изменились |
+| `scripts/publish_release.sh` | релиз `vYYYY.MM.DD` (ассеты + `.sha256sum`), не трогает ассеты, если sha256 совпали; **удаляет все прежние релизы и теги** — остаётся один актуальный |
 | `scripts/build_geoip.py`, `scripts/build_geosite.py` | собственно сборка категорий |
 | `scripts/datio.py`, `scripts/gpb.py` | кодек protobuf (geoip/geosite) без внешних зависимостей |
 | `scripts/sources.py` | загрузка upstream-источников (ретраи + кэш `.cache/`) |
@@ -218,7 +219,8 @@ data/ai-overrides.json -> правки ИИ-аудита (та же точка �
    лимиты за прогон (≤50 add / ≤50 remove / ≤10 move), формат `value`;
 4. применяет в `data/ai-overrides.json` (если `confidence != low`) → `build_all` + `validate` +
    `check_coverage`; при ошибке — откат;
-5. коммитит в `main` (или PR, если правки >10 % категории), отчёт в Telegram (опционально).
+5. коммитит в `master` (или PR, если ≥10 правок и >10 % категории), затем публикует тег+релиз
+   (через `publish_release.sh` — прежние релизы/теги удаляются), отчёт в Telegram (опционально).
 
 Секреты репозитория: **`DEEPSEEK_API_KEY`** (обязателен), `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`
 (+ опционально `TELEGRAM_THREAD_ID` — id темы/топика в супергруппе, уходит как `message_thread_id`).
