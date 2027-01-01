@@ -7,6 +7,7 @@ from pathlib import Path
 
 import sources
 from common import ROOT, load_yaml, url_cache_name
+from conflicts import ownership_order, resolve_geosite
 from datio import (
     TYPE_DOMAIN,
     TYPE_FULL,
@@ -20,6 +21,9 @@ from datio import (
 )
 
 OVERRIDES_PATH = ROOT / "data" / "ai-overrides.json"
+
+#: отчёт об устранённых пересечениях (заполняет build(), читает build_all)
+LAST_CONFLICTS: list[dict] = []
 
 
 def load_overrides() -> list[dict]:
@@ -125,8 +129,17 @@ def build() -> tuple[dict[str, list[Rule]], dict]:
 
     for name in result:
         result[name] = merge_rules(result[name])
+
+    # --- разрешение пересечений: одна запись — ровно один владелец ---
+    policy = load_yaml("config/policy.yaml")
+    before = {name: len(rules) for name, rules in result.items()}
+    result, conflict_report = resolve_geosite(result, ownership_order(policy, "geosite"))
+    for name in result:
+        result[name] = merge_rules(result[name])
         if name in stats:
             stats[name]["entries"] = len(result[name])
+            stats[name]["deduped"] = before.get(name, 0) - len(result[name])
+    LAST_CONFLICTS[:] = conflict_report
     return result, stats
 
 

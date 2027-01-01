@@ -5,9 +5,22 @@
 #                совпадение выигрывает). Каждая категория из geoip.yaml /
 #                geosite.yaml должна быть указана в categories и ровно один раз
 #                встречаться в priority (проверяет scripts/validate.py).
+#   ownership  — кто ВЛАДЕЕТ записью, если она встретилась в нескольких категориях.
 #
-# ГЛАВНОЕ ПРАВИЛО: proxy-категории идут ВЫШЕ direct-категорий, поэтому пересечение
-# (например rkn-blocked ∩ ru) уходит в proxy — приоритетом правил, без вычитаний.
+# ГЛАВНОЕ ПРАВИЛО (с 2027-01-01): категории НЕ пересекаются. Сборка (scripts/
+# conflicts.py) оставляет каждую запись ровно в одной категории — у владельца
+# по списку ownership (кто раньше, тот и владелец); у остальных она удаляется.
+# Для geosite удаляются и «покрытые» записи (domain:x у владельца покрывает
+# sub.x у не-владельца), для geoip — вычитаются пересекающиеся куски сетей.
+# validate.py падает, если хоть одно пересечение осталось.
+#
+# Почему так: пересечения (rkn-blocked ∩ ru, cloudflare ∩ ru и т.п.) — это шум
+# апстрим-списков. Раньше их «решала» очерёдность правил (proxy выше direct),
+# и российские IP (VK, eais.rkn.gov.ru), попавшие в geoip:rkn-blocked,
+# уходили в прокси и там блокировались гео-рестриктом. Теперь у записи один
+# хозяин: российское (ru, whitelist) остаётся прямым, а сервисные категории
+# (cloudflare/google/…), которые действительно владеют своими сетями,
+# забирают пересечения у rkn-blocked/ru.
 #
 # default_policy = direct: в туннель уходит только то, что явно перечислено
 # в proxy-категориях.
@@ -63,3 +76,64 @@ priority:
   - [steam, epicgames, riot, blizzard, escapefromtarkov, faceit, ea, ubisoft, gog]                      # games -> direct (переключаемо в proxy)
   - [whitelist, ru]                            # direct (RU)
   - [twitch]                                   # direct (не игры, но политика direct)
+
+# Кто владеет записью при пересечении категорий (кто раньше — тот и владелец;
+# остальные теряют запись — см. scripts/conflicts.py). Списки отдельные для
+# geosite и geoip; validate.py требует, чтобы каждая категория встречалась
+# ровно один раз.
+#
+# Логика порядка:
+#   block (реклама/шпионы/торренты) → важнее всего: рекламный поддомен Яндекса
+#       или Google должен блокироваться, а не ехать в direct/proxy;
+#   сервисные proxy-категории (youtube/google/cloudflare/…) — владеют своими
+#       доменами и сетями (ASN-списки авторитетны: 34.99.48.0/21 — это Google,
+#       а не «RU» из GeoIP-базы);
+#   whitelist/ru — российское (VK, Сбер, Яндекс…) остаётся прямым, даже если
+#       РКН-список его тоже упоминает;
+#   игры/twitch — direct;
+#   rkn-blocked — в самом конце: это «свалка» из чужих списков, она уступает
+#       всем, кто может назвать запись своей.
+#
+# Для geoip cloudflare/google/telegram/meta/twitter/geoblock/steam стоят ВЫШЕ ru:
+# пересечения там — ошибки GeoIP-базы (Lumen/Google/Apple в «RU»), а не RU-сети.
+# А rkn-blocked стоит ниже ru: пересёкшиеся с RU сети (87.240.132.0/24 — VK,
+# 212.192.156.0/24 — eais.rkn.gov.ru) реально российские и должны идти напрямую.
+
+ownership:
+  geosite:
+    - category-ads-all
+    - win-spy
+    - torrent
+    - twitch-ads
+    - youtube
+    - telegram
+    - google
+    - cloudflare
+    - meta
+    - twitter
+    - github
+    - geoblock
+    - whitelist
+    - ru
+    - steam
+    - epicgames
+    - riot
+    - blizzard
+    - escapefromtarkov
+    - faceit
+    - ea
+    - ubisoft
+    - gog
+    - twitch
+    - rkn-blocked
+  geoip:
+    - private
+    - cloudflare
+    - google
+    - telegram
+    - meta
+    - twitter
+    - geoblock
+    - steam
+    - ru
+    - rkn-blocked

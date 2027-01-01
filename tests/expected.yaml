@@ -53,6 +53,9 @@ geosite:
   - [max.ru, whitelist]
   - [dion.vc, ru]
   - [twitch.tv, twitch]
+  - [vk.com, whitelist]            # владелец — whitelist (был ещё в ru → удалён оттуда)
+  - [sberbank.com, whitelist]      # был в rkn-blocked → владелец whitelist
+  - [eais.rkn.gov.ru, ru]          # в geosite:ru (TLD domain:ru) → direct
 
   # --- block ---
   - [rutracker.org, torrent]
@@ -74,3 +77,7 @@ geoip:
   - [10.0.0.1, private]
   - [192.168.1.1, private]
   - [9.9.9.9, none]                # Quad9 — нигде
+  - [87.240.132.72, ru]            # VK — был в geoip:rkn-blocked → владелец ru (direct)
+  - [212.192.156.15, ru]           # eais.rkn.gov.ru — был в rkn-blocked → владелец ru
+  - [34.99.48.10, google]          # Google Cloud, был ещё в geoip:ru → владелец google
+  - [8.20.122.5, cloudflare]       # Lumen/Cloudflare, был в geoip:ru → владелец cloudflare

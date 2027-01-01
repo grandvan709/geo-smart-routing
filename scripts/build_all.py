@@ -17,6 +17,17 @@ from common import RELEASE_DIR, ROOT
 from datio import encode_geoip, encode_geosite
 
 PREV_MANIFEST = ROOT / ".cache" / "prev-manifest.json"
+CONFLICTS_PATH = ROOT / ".cache" / "conflicts-report.json"
+
+
+def print_conflicts(conflicts: dict) -> None:
+    """Краткая сводка: кто у кого что забрал при разрешении пересечений."""
+    for kind in ("geosite", "geoip"):
+        rows = conflicts.get(kind) or []
+        removed = sum(r["removed"] for r in rows)
+        print(f"[{kind}] пересечений устранено: {removed} (пар: {len(rows)})")
+        for row in rows[:12]:
+            print(f"   {row['winner']} > {row['loser']}: -{row['removed']}")
 
 
 def sha256_hex(data: bytes) -> str:
@@ -64,6 +75,10 @@ def main() -> int:
     geoip_cats, geoip_stats = build_geoip.build()
     geosite_cats, geosite_stats = build_geosite.build()
 
+    conflicts = {"geosite": build_geosite.LAST_CONFLICTS, "geoip": build_geoip.LAST_CONFLICTS}
+    CONFLICTS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    CONFLICTS_PATH.write_text(json.dumps(conflicts, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
     geoip_blob = encode_geoip(geoip_cats)
     geosite_blob = encode_geosite(geosite_cats)
 
@@ -91,6 +106,7 @@ def main() -> int:
                     "v4": geoip_stats[name]["v4"],
                     "v6": geoip_stats[name]["v6"],
                     "raw": geoip_stats[name]["raw"],
+                    "deduped": geoip_stats[name].get("deduped", 0),
                     "sources": geoip_stats[name]["sources"],
                 }
                 for name in geoip_cats
@@ -104,6 +120,7 @@ def main() -> int:
                 name: {
                     "entries": geosite_stats[name]["entries"],
                     "raw": geosite_stats[name]["raw"],
+                    "deduped": geosite_stats[name].get("deduped", 0),
                     "sources": geosite_stats[name]["sources"],
                 }
                 for name in geosite_cats
@@ -116,6 +133,7 @@ def main() -> int:
 
     print(f"geoip.dat   {len(geoip_blob):>9d} bytes  sha256={geoip_sha}  categories={len(geoip_cats)}")
     print(f"geosite.dat {len(geosite_blob):>9d} bytes  sha256={geosite_sha}  categories={len(geosite_cats)}")
+    print_conflicts(conflicts)
     print_delta(load_prev(), manifest)
     print(f"release/ -> {RELEASE_DIR}")
     return 0

@@ -8,9 +8,13 @@ from pathlib import Path
 
 import sources
 from common import ROOT, load_yaml, url_cache_name
+from conflicts import ownership_order, resolve_geoip
 from datio import collapse_networks, parse_cidr_text
 
 OVERRIDES_PATH = ROOT / "data" / "ai-overrides.json"
+
+#: отчёт об устранённых пересечениях (заполняет build(), читает build_all)
+LAST_CONFLICTS: list[dict] = []
 
 
 def load_overrides() -> list[dict]:
@@ -119,10 +123,19 @@ def build() -> tuple[dict[str, list], dict]:
 
     for name in result:
         result[name] = collapse_networks(result[name])
+
+    # --- разрешение пересечений: сети у одного владельца ---
+    policy = load_yaml("config/policy.yaml")
+    before = {name: len(nets) for name, nets in result.items()}
+    result, conflict_report = resolve_geoip(result, ownership_order(policy, "geoip"))
+    for name in result:
+        result[name] = collapse_networks(result[name])
         if name in stats:
             stats[name]["entries"] = len(result[name])
             stats[name]["v4"] = sum(1 for n in result[name] if n.version == 4)
             stats[name]["v6"] = sum(1 for n in result[name] if n.version == 6)
+            stats[name]["deduped"] = before.get(name, 0) - len(result[name])
+    LAST_CONFLICTS[:] = conflict_report
     return result, stats
 
 

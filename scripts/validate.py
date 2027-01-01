@@ -5,7 +5,8 @@
   2. набор категорий в датах == набору категорий из config/*.yaml;
   3. policy.yaml: у каждой категории есть политика и ровно один приоритет;
   4. размеры файлов и количество записей в категории — в пределах config/limits.yaml;
-  5. конфликты: не бывает, что direct-категория (более приоритетная) перекрывает proxy/block;
+  5. ДИЗЪЮНКТНОСТЬ: ни один домен/сеть не встречается в двух категориях
+     (одна запись — один владелец; scripts/conflicts.py + ownership в policy.yaml);
   6. MANIFEST.json согласован с датами (sha256, размеры, количество записей).
 
 Запуск: python scripts/validate.py   (exit 1 — есть ошибки)
@@ -19,7 +20,7 @@ import sys
 from collections import defaultdict
 
 from common import RELEASE_DIR, load_yaml, policy_map
-from datio import decode_geoip_networks, decode_geosite
+from datio import TYPE_DOMAIN, TYPE_FULL, decode_geoip_networks, decode_geosite
 
 ERRORS: list[str] = []
 WARNINGS: list[str] = []
@@ -66,43 +67,72 @@ def build_priority_map(policy: dict) -> tuple[dict[str, int], dict[str, str]]:
     return prio, pol
 
 
-def resolve_conflict(winner_policy: str, loser_policy: str) -> bool:
-    """True — допустимо (winner приоритетнее), False — ошибка."""
-    if winner_policy == loser_policy:
-        return True
-    return winner_policy != "direct"
+def check_ownership(policy: dict) -> None:
+    """ownership: каждая категория объявлена владельцем ровно один раз."""
+    for kind in ("geosite", "geoip"):
+        cats = set((policy.get("categories") or {}).get(kind) or {})
+        order = (policy.get("ownership") or {}).get(kind) or []
+        seen: set[str] = set()
+        for name in order:
+            if name in seen:
+                err(f"policy.yaml: ownership.{kind}: {name!r} указана дважды")
+            seen.add(name)
+            if name not in cats:
+                err(f"policy.yaml: ownership.{kind}: {name!r} нет в categories.{kind}")
+        missing = cats - seen
+        if missing:
+            err(f"policy.yaml: ownership.{kind}: нет владельца для {sorted(missing)}")
 
 
+def _ancestors(domain: str):
+    parts = domain.split(".")
+    for i in range(1, len(parts)):
+        yield ".".join(parts[i:])
 
-def check_geosite_conflicts(geosite: dict, prio: dict, pol: dict) -> None:
+
+def check_geosite_disjoint(geosite: dict) -> None:
+    """Ни один домен не встречается в двух категориях и не «покрыт» чужой записью."""
     index: dict[tuple[int, str], list[str]] = defaultdict(list)
     for name, rules in geosite.items():
         for r in rules:
             index[(r.type, r.value)].append(name)
 
-    bad = 0
-    pair_overlaps: dict[tuple[str, str], int] = defaultdict(int)
+    dup = 0
     for (_, value), names in index.items():
-        if len(names) < 2:
-            continue
-        ordered = sorted(set(names), key=lambda n: (prio.get(n, 999), n))
-        winner = ordered[0]
-        for other in ordered[1:]:
-            if not resolve_conflict(pol[winner], pol[other]):
-                bad += 1
-                if bad <= 10:
-                    err(
-                        f"geosite-конфликт: {value} есть в {winner} ({pol[winner]}, prio {prio[winner]}) "
-                        f"и в {other} ({pol[other]}, prio {prio[other]}): direct перекроет {pol[other]}"
-                    )
-            pair_overlaps[tuple(sorted((winner, other)))] += 1
-    if bad:
-        err(f"geosite: всего конфликтов приоритета: {bad}")
-    for pair, count in sorted(pair_overlaps.items(), key=lambda kv: -kv[1])[:15]:
-        print(f"  geosite overlap: {pair[0]} ∩ {pair[1]} = {count}")
+        if len(names) > 1:
+            dup += 1
+            if dup <= 10:
+                err(f"geosite: {value} есть в нескольких категориях: {names}")
+    if dup:
+        err(f"geosite: пересечений (одна запись в разных категориях): {dup}")
+
+    dom: dict[str, set[str]] = defaultdict(set)
+    for name, rules in geosite.items():
+        for r in rules:
+            if r.type == TYPE_DOMAIN:
+                dom[r.value].add(name)
+
+    cover = 0
+    for name, rules in geosite.items():
+        for r in rules:
+            owners: set[str] = set()
+            if r.type == TYPE_DOMAIN:
+                for anc in _ancestors(r.value):
+                    owners |= dom.get(anc, set()) - {name}
+            elif r.type == TYPE_FULL:
+                owners |= dom.get(r.value, set()) - {name}
+            if owners:
+                cover += 1
+    if dup == 0 and cover:
+        # не ошибка: так работает geosite:ru (`domain:ru`) — правило rkn-blocked
+        # в Xray-конфиге стоит раньше и выигрывает; просто держим это в отчёте
+        warn(f"geosite: {cover} записей «покрыты» domain-правилом другой категории "
+             f"(обычно TLD-правило geosite:ru — решается порядком правил)")
+    print(f"  geosite: категорий {len(geosite)}, дублей {dup}, покрытий {cover}")
 
 
-def _sweep_overlaps(cats: dict, version: int) -> set[tuple[str, str]]:
+def _overlap_pairs(cats: dict, version: int) -> dict[tuple[str, str], int]:
+    """Сколько интервалов категорий пересекается (пара категорий -> счётчик)."""
     events: list[tuple[int, int, str]] = []
     for name, nets in cats.items():
         for net in nets:
@@ -112,12 +142,13 @@ def _sweep_overlaps(cats: dict, version: int) -> set[tuple[str, str]]:
             events.append((int(net.broadcast_address) + 1, 0, name))
     events.sort(key=lambda e: (e[0], e[1]))
     active: dict[str, int] = {}
-    pairs: set[tuple[str, str]] = set()
+    pairs: dict[tuple[str, str], int] = defaultdict(int)
     for _, kind, name in events:
         if kind == 1:
             for other in active:
                 if other != name:
-                    pairs.add((name, other) if name < other else (other, name))
+                    key = (name, other) if name < other else (other, name)
+                    pairs[key] += 1
             active[name] = active.get(name, 0) + 1
         else:
             active[name] -= 1
@@ -126,17 +157,15 @@ def _sweep_overlaps(cats: dict, version: int) -> set[tuple[str, str]]:
     return pairs
 
 
-def check_geoip_conflicts(geoip: dict, prio: dict, pol: dict) -> None:
-    pairs = _sweep_overlaps(geoip, 4) | _sweep_overlaps(geoip, 6)
-    for a, b in sorted(pairs):
-        winner, loser = sorted((a, b), key=lambda n: (prio.get(n, 999), n))
-        if not resolve_conflict(pol[winner], pol[loser]):
-            err(
-                f"geoip-конфликт: {winner} ({pol[winner]}, prio {prio[winner]}) перекрывается с "
-                f"{loser} ({pol[loser]}, prio {prio[loser]}) — direct-правило сработает раньше"
-            )
-        else:
-            print(f"  geoip overlap: {winner}({pol[winner]}) ∩ {loser}({pol[loser]}) — решается приоритетом")
+def check_geoip_disjoint(geoip: dict) -> None:
+    """Ни одна сеть не должна попадать в две категории."""
+    pairs: dict[tuple[str, str], int] = defaultdict(int)
+    for version in (4, 6):
+        for key, count in _overlap_pairs(geoip, version).items():
+            pairs[key] += count
+    for (a, b), count in sorted(pairs.items(), key=lambda kv: (-kv[1], kv[0])):
+        err(f"geoip: пересечение {a} ∩ {b}: {count} перекрывающихся интервалов")
+    print(f"  geoip: категорий {len(geoip)}, пар с пересечениями {len(pairs)}")
 
 
 def check_limits(kind: str, cats: dict, limits: dict) -> None:
@@ -219,6 +248,7 @@ def main() -> int:
     check_category_sets("geosite", set(geosite), set(geosite_cfg))
 
     prio, pol = build_priority_map(policy)
+    check_ownership(policy)
 
     for kind, cats in (("geoip", geoip), ("geosite", geosite)):
         for name in cats:
@@ -245,10 +275,9 @@ def main() -> int:
         if limit and len(blob) > limit:
             err(f"{kind}.dat: {len(blob)} bytes > limit {limit}")
 
-    print("--- конфликты geosite ---")
-    check_geosite_conflicts(geosite, prio, pol)
-    print("--- конфликты geoip ---")
-    check_geoip_conflicts(geoip, prio, pol)
+    print("--- дизъюнктность категорий ---")
+    check_geosite_disjoint(geosite)
+    check_geoip_disjoint(geoip)
 
     check_manifest(geoip, geosite, gb, sb)
 

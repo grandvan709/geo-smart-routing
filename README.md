@@ -39,8 +39,8 @@ https://github.com/grandvan709/geo-smart-routing/releases/latest/download/geosit
 
 | Файл | У нас | Для сравнения: Loyalsoldier |
 |---|---|---|
-| `geoip.dat` | ≈ 0.7 МБ (10 категорий) | 16.8 МБ (261 категория) |
-| `geosite.dat` | ≈ 7.7 МБ (25 категорий) | 12.8 МБ (1577 категорий) |
+| `geoip.dat` | ≈ 0.55 МБ (10 категорий) | 16.8 МБ (261 категория) |
+| `geosite.dat` | ≈ 7.5 МБ (25 категорий) | 12.8 МБ (1577 категорий) |
 
 ## Категории
 
@@ -95,11 +95,25 @@ https://github.com/grandvan709/geo-smart-routing/releases/latest/download/geosit
 
 ## Политика и порядок правил
 
-Единый источник правды — [`config/policy.yaml`](config/policy.yaml).
-Порядок важен: **первое совпадение выигрывает**, и весь proxy-блок стоит **выше** direct-блока.
-Поэтому пересечение (например `rkn-blocked ∩ ru` — заблокированный РКН сервис на российском
-адресе) уходит в **proxy** приоритетом правил, без всяких вычитаний из `geoip:ru`
-(решение «вариант A»). `default_policy = direct`.
+Единый источник правды — [`config/policy.yaml`](config/policy.yaml). `default_policy = direct`.
+
+**Категории не пересекаются** (с 2027-01-01): каждая запись (домен/IP) принадлежит ровно одной
+категории. Если запись встречается в нескольких — её оставляет «владелец» по списку `ownership`
+в `policy.yaml` (кто раньше в списке, тот владелец), у остальных она удаляется
+(`scripts/conflicts.py`; для geoip — вычитание сетей, для geosite — точные дубли + поглощение
+поддоменов внутри категории). `validate.py` падает, если хоть одно пересечение осталось.
+
+Кто владелец (кратко): реклама/шпионы/торренты → всегда их; сервисные категории
+(`youtube`/`google`/`cloudflare`/`meta`/`twitter`/`telegram`/`github`/`geoblock`) → их домены и
+сети; `whitelist`/`ru` → российское (даже если РКН-список его тоже упоминает, и даже если домен
+не `.ru`); игры/`twitch` → direct; `rkn-blocked` — в конце (уступает всем).
+Для geoip `cloudflare`/`google`/`telegram`/`meta`/`twitter`/`geoblock`/`steam` стоят ВЫШЕ `ru`
+(пересечения там — ошибки GeoIP-базы), а `rkn-blocked` — НИЖЕ `ru` (пересёкшиеся с RU сети
+вроде `87.240.132.0/24` (VK) или `212.192.156.0/24` (eais.rkn.gov.ru) реально российские → direct).
+
+Порядок правил (кто срабатывает раньше в Xray) остался прежним; после дедупликации он решает
+только «покрытие» (например TLD-правило `domain:ru` из `geosite:ru` не мешает `rkn-blocked`
+забирать заблокированные `.ru`-поддомены — proxy-правило идёт выше).
 
 | # | Что | Куда |
 |---|---|---|
@@ -172,12 +186,14 @@ data/ai-overrides.json -> правки ИИ-аудита (та же точка �
 
 | Скрипт | Что делает |
 |---|---|
-| `scripts/build_all.py` | сборка `geoip.dat` + `geosite.dat`, текстовых листингов `release/*/*.txt`, `MANIFEST.json`, `*.sha256sum`; печатает дельту к прошлому `MANIFEST.json` |
-| `scripts/validate.py` | гейты: парсинг, категории vs конфиг, политика/приоритеты, лимиты, конфликты, согласованность MANIFEST |
+| `scripts/build_all.py` | сборка `geoip.dat` + `geosite.dat`, текстовых листингов `release/*/*.txt`, `MANIFEST.json`, `*.sha256sum`; печатает дельту к прошлому `MANIFEST.json` и сводку разрешённых пересечений (`.cache/conflicts-report.json`) |
+| `scripts/conflicts.py` | разрешение пересечений категорий: одна запись — один владелец (ownership из policy.yaml) |
+| `scripts/validate.py` | гейты: парсинг, категории vs конфиг, политика/приоритеты/ownership, лимиты, **дизъюнктность категорий**, согласованность MANIFEST |
 | `scripts/check_coverage.py` | эталонные проверки из `tests/expected.yaml` (домены/адреса → ожидаемая категория/политика) |
 | `scripts/xray_smoke.py` | скачивает Xray и гоняет `xray run -test` на конфиге со **всеми** категориями |
+| `scripts/probe.py` | «разведка» для ИИ-аудита: DoH-резолв, HTTP-проба, RDAP (чей IP) |
 | `scripts/publish_release.sh` | релиз `vYYYY.MM.DD` (ассеты + `.sha256sum`), не трогает ассеты, если sha256 совпали; **удаляет все прежние релизы и теги** — остаётся один актуальный |
-| `scripts/build_geoip.py`, `scripts/build_geosite.py` | собственно сборка категорий |
+| `scripts/build_geoip.py`, `scripts/build_geosite.py` | собственно сборка категорий (включая разрешение пересечений) |
 | `scripts/datio.py`, `scripts/gpb.py` | кодек protobuf (geoip/geosite) без внешних зависимостей |
 | `scripts/sources.py` | загрузка upstream-источников (ретраи + кэш `.cache/`) |
 
@@ -211,12 +227,16 @@ data/ai-overrides.json -> правки ИИ-аудита (та же точка �
 
 Ежедневно в 03:40 UTC (после сборки) — `.github/workflows/ai-audit.yml` → `scripts/ai_audit.py`:
 
-1. собирает сводку: категории (записи/дельта к прошлому `MANIFEST.json`), `data/requests.txt`,
-   случайную выборку «мёртвых» доменов (NXDOMAIN, по 25 на изменяемую категорию);
+1. собирает сводку: категории (записи/дельта к прошлому `MANIFEST.json`), `data/requests.txt`
+   (с доказательствами: DoH-резолв, HTTP-код, в каких категориях домен сейчас, RDAP для IP),
+   случайную выборку «мёртвых» доменов (NXDOMAIN, по 25 на изменяемую категорию),
+   **сэмплы категорий** (по 8 доменов) и **geoip-сэмплы** (по 4 сети + RDAP: name/country/range),
+   порядок `ownership` и топ разрешённых сборкой пересечений (`resolved_conflicts`);
 2. спрашивает DeepSeek (`deepseek-chat`, промпт — `scripts/prompts/ai_audit.md`) строгим JSON-патчем;
 3. валидирует: белый список категорий (`ALLOWED_GEOSITE` / `ALLOWED_GEOIP` в скрипте — `ru`,
-   `whitelist`, `private`, `category-ads-all`, `win-spy`, `torrent` менять нельзя),
-   лимиты за прогон (≤50 add / ≤50 remove / ≤10 move), формат `value`;
+   `whitelist`, `private`, `category-ads-all`, `win-spy`, `torrent` менять нельзя; в `ru`/`whitelist`
+   разрешён только `move` — «это на самом деле российское»), лимиты за прогон
+   (≤50 add / ≤50 remove / ≤10 move), формат `value`;
 4. применяет в `data/ai-overrides.json` (если `confidence != low`) → `build_all` + `validate` +
    `check_coverage`; при ошибке — откат;
 5. коммитит в `master` (или PR, если ≥10 правок и >10 % категории), затем публикует тег+релиз

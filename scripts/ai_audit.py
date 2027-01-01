@@ -32,7 +32,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from common import ROOT, RELEASE_DIR, load_yaml
-from datio import TYPE_DOMAIN, TYPE_FULL, decode_geosite, is_valid_domain, rule_from_value
+import probe
+from conflicts import ownership_order
+from datio import TYPE_DOMAIN, TYPE_FULL, decode_geosite, decode_geoip_networks, is_valid_domain, rule_from_value
 
 PROMPT_PATH = ROOT / "scripts" / "prompts" / "ai_audit.md"
 OVERRIDES_PATH = ROOT / "data" / "ai-overrides.json"
@@ -49,9 +51,15 @@ ALLOWED_GEOSITE = ["youtube", "telegram", "google", "cloudflare", "meta", "twitt
                    "riot", "blizzard", "escapefromtarkov", "faceit", "ea", "ubisoft", "gog"]
 ALLOWED_GEOIP = ["rkn-blocked", "geoblock", "google", "telegram", "cloudflare", "meta", "twitter"]
 
+#: сюда можно ТОЛЬКО переносить (move): «это на самом деле российское — в ru/whitelist»
+MOVE_INTO_EXTRA = ["geosite/whitelist", "geosite/ru"]
+
 LIMITS = {"add": 50, "remove": 50, "move": 10, "per_category_ratio": 0.10}
 DEAD_SAMPLE_PER_CATEGORY = int(os.environ.get("AI_AUDIT_DEAD_SAMPLE", "25"))
+SAMPLE_PER_CATEGORY = int(os.environ.get("AI_AUDIT_SAMPLE", "8"))
+GEOIP_SAMPLE_PER_CATEGORY = int(os.environ.get("AI_AUDIT_GEOIP_SAMPLE", "4"))
 DNS_SERVER = os.environ.get("AI_AUDIT_DNS_SERVER", "1.1.1.1")
+CONFLICTS_PATH = ROOT / ".cache" / "conflicts-report.json"
 
 
 def dns_rcode(domain: str, server: str = DNS_SERVER, timeout: float = 3.0):
@@ -98,6 +106,96 @@ def dead_candidates(geosite: dict, allowed: list[str], sample: int) -> dict[str,
         if rc == 3:
             out.setdefault(cat, []).append(dom)
     return out
+
+
+# ------------------------------------------------------------ samples / tips
+
+
+def domain_samples(geosite: dict, allowed: list[str], sample: int) -> dict[str, list[str]]:
+    """Случайная выборка доменов по категориям — для поиска неверных классификаций."""
+    out: dict[str, list[str]] = {}
+    for name in allowed:
+        domains = domain_entries(geosite.get(name) or [])
+        if domains:
+            out[name] = sorted(random.sample(domains, min(sample, len(domains))))
+    return out
+
+
+def geoip_samples(geoip: dict, sample: int) -> dict[str, list[str]]:
+    out: dict[str, list[str]] = {}
+    for name in ALLOWED_GEOIP:
+        nets = geoip.get(name) or []
+        if nets:
+            out[name] = [str(n) for n in random.sample(nets, min(sample, len(nets)))]
+    return out
+
+
+def _domain_index(geosite: dict) -> dict[str, str]:
+    """domain-правило -> категория (для быстрого «где лежит домен»)."""
+    idx: dict[str, str] = {}
+    for name, rules in geosite.items():
+        for r in rules:
+            if r.type == TYPE_DOMAIN:
+                idx.setdefault(r.value, name)
+    return idx
+
+
+def categories_of(domain: str, idx: dict[str, str]) -> list[str]:
+    hits: list[str] = []
+    cur = domain.lower()
+    while True:
+        cat = idx.get(cur)
+        if cat and cat not in hits:
+            hits.append(cat)
+        if "." not in cur:
+            break
+        cur = cur.split(".", 1)[1]
+    return hits
+
+
+def enrich_requests(requests: list[dict], idx: dict[str, str]) -> list[dict]:
+    """Добавляет к жалобам доказательства: DNS/HTTP (домен) или RDAP (IP)."""
+    if not requests:
+        return requests
+    doms, ips = [], []
+    for item in requests:
+        val = str(item.get("value", "")).strip()
+        if not val:
+            continue
+        host = val.split("/")[0]
+        try:
+            ipaddress.ip_address(host)
+            ips.append(host)
+        except ValueError:
+            doms.append(val)
+    dom_probe = probe.probe_domains(doms)
+    ip_probe = probe.probe_ips(ips)
+    out = []
+    for item in requests:
+        val = str(item.get("value", "")).strip()
+        entry = dict(item)
+        host = val.split("/")[0]
+        if val in dom_probe:
+            d = dom_probe[val]
+            entry["dns"] = d["dns"].get("rcode")
+            entry["a"] = d["dns"].get("a")
+            entry["http"] = d["http"].get("status")
+            entry["in"] = categories_of(val, idx)
+        elif host in ip_probe:
+            entry["rdap"] = ip_probe[host]
+        out.append(entry)
+    return out
+
+
+def load_conflicts() -> dict:
+    """Топ устранённых пересечений (кто у кого что забрал) — для перепроверки владения."""
+    if not CONFLICTS_PATH.exists():
+        return {}
+    try:
+        data = json.loads(CONFLICTS_PATH.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return {}
+    return {kind: (rows or [])[:10] for kind, rows in data.items()}
 
 
 # ------------------------------------------------------------------ input
@@ -149,13 +247,19 @@ def last_overrides(n: int = 20) -> list[dict]:
     return (payload.get("changes") or [])[-n:]
 
 
-def build_payload(stats: list[dict], requests: list[dict], dead: dict) -> dict:
+def build_payload(stats: list[dict], requests: list[dict], dead: dict, extra: dict | None = None) -> dict:
+    extra = extra or {}
     return {
         "date": time.strftime("%Y-%m-%d", time.gmtime()),
         "categories": stats,
         "requests": requests,
         "dead_candidates": dead,
+        "samples": extra.get("samples") or {},
+        "geoip_samples": extra.get("geoip_samples") or {},
+        "ownership": extra.get("ownership") or {},
+        "resolved_conflicts": extra.get("resolved") or {},
         "allowed": {"geosite": sorted(ALLOWED_GEOSITE), "geoip": sorted(ALLOWED_GEOIP)},
+        "move_into_only": MOVE_INTO_EXTRA,
         "limits": LIMITS,
         "overrides": last_overrides(20),
     }
@@ -226,7 +330,7 @@ def validate_changes(raw: dict, stats: list[dict]) -> tuple[list[dict], list[str
             continue
         if op == "move":
             src, dst = ch.get("from"), ch.get("to")
-            if src not in allowed or dst not in allowed:
+            if src not in allowed or (dst not in allowed and dst not in MOVE_INTO_EXTRA):
                 rejected.append(f"move: list not allowed ({src} -> {dst})")
                 continue
             target = dst
@@ -348,12 +452,33 @@ def main() -> int:
         return 0
 
     geosite = {k.lower(): v for k, v in decode_geosite((RELEASE_DIR / "geosite.dat").read_bytes()).items()}
+    geoip = {k.lower(): v for k, v in decode_geoip_networks((RELEASE_DIR / "geoip.dat").read_bytes()).items()}
     stats = load_manifest_stats()
-    requests = load_requests()
+    idx = _domain_index(geosite)
+    requests = enrich_requests(load_requests(), idx)
     dead = dead_candidates(geosite, [c for c in ALLOWED_GEOSITE if c in geosite], DEAD_SAMPLE_PER_CATEGORY)
-    payload = build_payload(stats, requests, dead)
+    policy = load_yaml("config/policy.yaml")
+    gsample = geoip_samples(geoip, GEOIP_SAMPLE_PER_CATEGORY)
+    first_ips = [str(ipaddress.ip_network(c, strict=False).network_address)
+                 for v in gsample.values() for c in v]
+    rdap = probe.probe_ips(first_ips)
+    geoip_sample_ev = {
+        cat: [{"cidr": c, "rdap": rdap.get(str(ipaddress.ip_network(c, strict=False).network_address), {})}
+              for c in cidrs]
+        for cat, cidrs in gsample.items()
+    }
+    extra = {
+        "samples": domain_samples(geosite, [c for c in ALLOWED_GEOSITE if c in geosite], SAMPLE_PER_CATEGORY),
+        "geoip_samples": geoip_sample_ev,
+        "ownership": {"geosite": ownership_order(policy, "geosite"),
+                      "geoip": ownership_order(policy, "geoip")},
+        "resolved": load_conflicts(),
+    }
+    payload = build_payload(stats, requests, dead, extra)
     print(f"audit input: categories={len(stats)} requests={len(requests)} "
-          f"dead={sum(len(v) for v in dead.values())}")
+          f"dead={sum(len(v) for v in dead.values())} "
+          f"samples={sum(len(v) for v in extra['samples'].values())} "
+          f"geoip_samples={sum(len(v) for v in extra['geoip_samples'].values())}")
 
     prompt = PROMPT_PATH.read_text(encoding="utf-8")
     try:
