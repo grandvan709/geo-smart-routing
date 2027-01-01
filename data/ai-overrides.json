@@ -450,6 +450,87 @@
       "list": "geosite/gog",
       "confidence": "high",
       "date": "2027-01-01"
+    },
+    {
+      "op": "remove",
+      "value": "domain:bascomarket.ru",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2027-01-01"
+    },
+    {
+      "op": "remove",
+      "value": "domain:rapedia.ru",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2027-01-01"
+    },
+    {
+      "op": "remove",
+      "value": "domain:legalcheck-xxktico.top",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2027-01-01"
+    },
+    {
+      "op": "remove",
+      "value": "domain:laki52.com",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2027-01-01"
+    },
+    {
+      "op": "remove",
+      "value": "domain:riotgames.io",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/riot",
+      "confidence": "high",
+      "date": "2027-01-01"
+    },
+    {
+      "op": "remove",
+      "value": "domain:blizzard.nefficient.co.kr",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/blizzard",
+      "confidence": "high",
+      "date": "2027-01-01"
+    },
+    {
+      "op": "remove",
+      "value": "domain:ubistatic15-a.akamaihd.net",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/ubisoft",
+      "confidence": "high",
+      "date": "2027-01-01"
+    },
+    {
+      "op": "remove",
+      "value": "domain:ubistatic12-a.akamaihd.net",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/ubisoft",
+      "confidence": "high",
+      "date": "2027-01-01"
+    },
+    {
+      "op": "remove",
+      "value": "domain:gog-cdn-lumen.secure2.footprint.net",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/gog",
+      "confidence": "high",
+      "date": "2027-01-01"
     }
   ]
 }
