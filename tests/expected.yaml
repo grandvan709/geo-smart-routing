@@ -41,6 +41,9 @@ geosite:
   - [apple.com, geoblock]
   - [4pda.to, rkn-blocked]
   - [discord.com, rkn-blocked]
+  - [hdrzk.org, rkn-blocked]
+  - [hdrezka.tv, rkn-blocked]
+  - [hdrezka.nerdpol.ovh, rkn-blocked]
 
   # --- direct: RU ---
   - [ya.ru, direct]

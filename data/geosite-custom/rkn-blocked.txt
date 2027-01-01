@@ -5,3 +5,28 @@
 #
 # Сюда — домены, которые РКН блокирует, но которых нет в автосписках
 # (и которые не покрыты категориями youtube/telegram/google/cloudflare/meta/twitter/github).
+
+# --- HDrezka / Rezka: приложение HDrezka App (com.falcofemoralis.hdrezkaapp), зеркала и CDN ---
+# hdrezka.ag, hdrezka.fm, rezka.ag, rzk.link, 4pda.to уже приходят из автосписков;
+# ниже — то, чего в них нет (2027-01-01: «Проверьте интернет» при автообновлении мода).
+#
+# hdrezka.nerdpol.ovh — СЕРВЕР ОБНОВЛЕНИЙ мода wrongt (HDrezka-mod):
+#   https://hdrezka.nerdpol.ovh/topda_versiont.json  → {"apk": ".../app-release_<ver>.apk", "mirror", "mirror2"}
+#   РКН режет его DNS (UDP/53 наглухо, DoH резолвит: 150.230.145.81), поэтому без proxy — «Проверьте интернет».
+domain:hdrezka.nerdpol.ovh
+domain:hdrezka.tv
+domain:hdrzk.org
+domain:statichdrezka.ac
+domain:rezka.fi
+domain:rezka-ua.net
+domain:rezka-kz.tv
+domain:standby-rezka.tv
+domain:rezka.cloud
+domain:kinopub.me
+domain:voidboost.cc
+domain:voidboost.club
+domain:voidboost.link
+domain:voidboost.top
+domain:voidboost.tv
+domain:ukrtelcdn.net
+
