@@ -26,11 +26,19 @@ OVERRIDES_PATH = ROOT / "data" / "ai-overrides.json"
 LAST_CONFLICTS: list[dict] = []
 
 
+def _is_geosite_change(change: dict) -> bool:
+    """move-правки хранят from/to (без list) — их тоже надо брать."""
+    if change.get("op") == "move":
+        return (str(change.get("from", "")).startswith("geosite/")
+                or str(change.get("to", "")).startswith("geosite/"))
+    return str(change.get("list", "")).startswith("geosite/")
+
+
 def load_overrides() -> list[dict]:
     if not OVERRIDES_PATH.exists():
         return []
     payload = json.loads(OVERRIDES_PATH.read_text(encoding="utf-8"))
-    return [c for c in payload.get("changes", []) if str(c.get("list", "")).startswith("geosite/")]
+    return [c for c in payload.get("changes", []) if _is_geosite_change(c)]
 
 
 def parse_domain_list(text: str) -> tuple[list[Rule], int]:

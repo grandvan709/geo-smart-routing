@@ -17,11 +17,19 @@ OVERRIDES_PATH = ROOT / "data" / "ai-overrides.json"
 LAST_CONFLICTS: list[dict] = []
 
 
+def _is_geoip_change(change: dict) -> bool:
+    """move-правки хранят from/to (без list) — их тоже надо брать."""
+    if change.get("op") == "move":
+        return (str(change.get("from", "")).startswith("geoip/")
+                or str(change.get("to", "")).startswith("geoip/"))
+    return str(change.get("list", "")).startswith("geoip/")
+
+
 def load_overrides() -> list[dict]:
     if not OVERRIDES_PATH.exists():
         return []
     payload = json.loads(OVERRIDES_PATH.read_text(encoding="utf-8"))
-    return [c for c in payload.get("changes", []) if str(c.get("list", "")).startswith("geoip/")]
+    return [c for c in payload.get("changes", []) if _is_geoip_change(c)]
 
 
 def _cidr_arg(value: str):

@@ -30,3 +30,21 @@ domain:voidboost.top
 domain:voidboost.tv
 domain:ukrtelcdn.net
 
+
+# --- Порно-CDN (pornhub / xvideos / xhamster / xnxx / redtube) — 2027-01-03 ---
+# Из логов INCY (Incy 3.9.0 windows): pornhub.com, phncdn.com, xvideos.com, xv-ru.com
+# приходят из автосписков (→ proxy), а их CDN — нет. Для несматченного домена
+# Xray с domainStrategy=IPIfNonMatch резолвил через Яндекс-DoH (404) → system DNS →
+# IP-правила → default direct → плеер/превью не грузились.
+#   xvideos-cdn.com    — CDN xvideos (hls-cdn77., thumb-cdn77.)
+#   xhcdn.com          — CDN xhamster
+#   xnxx-cdn.com       — CDN xnxx
+#   redtubefiles.com   — CDN redtube
+#   pornhubpremium.com — платный pornhub (pornhub.com уже в rkn-blocked)
+#   xvideos.red        — домен-зеркало xvideos
+domain:xvideos-cdn.com
+domain:xhcdn.com
+domain:xnxx-cdn.com
+domain:redtubefiles.com
+domain:pornhubpremium.com
+domain:xvideos.red

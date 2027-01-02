@@ -44,6 +44,17 @@ geosite:
   - [hdrzk.org, rkn-blocked]
   - [hdrezka.tv, rkn-blocked]
   - [hdrezka.nerdpol.ovh, rkn-blocked]
+  - [xvideos-cdn.com, rkn-blocked]       # CDN xvideos — добавлен 2027-01-03 (логи INCY)
+  - [hls-cdn77.xvideos-cdn.com, proxy]    # плеер xvideos → proxy
+  - [thumb-cdn77.xvideos-cdn.com, proxy]  # превью xvideos → proxy
+  - [xhcdn.com, rkn-blocked]              # CDN xhamster
+  - [xnxx-cdn.com, rkn-blocked]           # CDN xnxx
+  - [redtubefiles.com, rkn-blocked]       # CDN redtube
+  - [pornhubpremium.com, rkn-blocked]     # платный pornhub
+  - [trafficjunky.com, rkn-blocked]       # был в category-ads-all → move в rkn-blocked
+  - [pix-cdn77.trafficjunky.net, rkn-blocked]  # CDN pornhub/xvideos (move из ads)
+  - [etahub.com, rkn-blocked]             # ads-инфраструктура pornhub/xvideos (move из ads)
+  - [www.tjk-njk.com, rkn-blocked]        # ads-домен xvideos (move из ads)
 
   # --- direct: RU ---
   - [ya.ru, direct]

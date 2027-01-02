@@ -630,6 +630,46 @@
       "list": "geosite/gog",
       "confidence": "high",
       "date": "2027-01-02"
+    },
+    {
+      "op": "move",
+      "value": "domain:trafficjunky.com",
+      "reason": "CDN/ads-инфраструктура Pornhub/Xvideos лежала в geosite:category-ads-all → BLOCK (правило block выше proxy), страницы pornhub/xvideos не догружались (логи INCY 2027-01-03: etahub.com — 382 ретрая за минуту); переносим в rkn-blocked → proxy",
+      "source": "incy-logs-2027-01-03",
+      "from": "geosite/category-ads-all",
+      "to": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2027-01-03"
+    },
+    {
+      "op": "move",
+      "value": "domain:trafficjunky.net",
+      "reason": "CDN/ads-инфраструктура Pornhub/Xvideos лежала в geosite:category-ads-all → BLOCK (правило block выше proxy), страницы pornhub/xvideos не догружались (логи INCY 2027-01-03: etahub.com — 382 ретрая за минуту); переносим в rkn-blocked → proxy",
+      "source": "incy-logs-2027-01-03",
+      "from": "geosite/category-ads-all",
+      "to": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2027-01-03"
+    },
+    {
+      "op": "move",
+      "value": "domain:tjk-njk.com",
+      "reason": "CDN/ads-инфраструктура Pornhub/Xvideos лежала в geosite:category-ads-all → BLOCK (правило block выше proxy), страницы pornhub/xvideos не догружались (логи INCY 2027-01-03: etahub.com — 382 ретрая за минуту); переносим в rkn-blocked → proxy",
+      "source": "incy-logs-2027-01-03",
+      "from": "geosite/category-ads-all",
+      "to": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2027-01-03"
+    },
+    {
+      "op": "move",
+      "value": "domain:etahub.com",
+      "reason": "CDN/ads-инфраструктура Pornhub/Xvideos лежала в geosite:category-ads-all → BLOCK (правило block выше proxy), страницы pornhub/xvideos не догружались (логи INCY 2027-01-03: etahub.com — 382 ретрая за минуту); переносим в rkn-blocked → proxy",
+      "source": "incy-logs-2027-01-03",
+      "from": "geosite/category-ads-all",
+      "to": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2027-01-03"
     }
   ]
 }
