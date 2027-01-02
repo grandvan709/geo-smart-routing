@@ -531,6 +531,105 @@
       "list": "geosite/gog",
       "confidence": "high",
       "date": "2027-01-01"
+    },
+    {
+      "op": "remove",
+      "value": "domain:wefilm.online",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2027-01-02"
+    },
+    {
+      "op": "remove",
+      "value": "domain:1vv6968.life",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2027-01-02"
+    },
+    {
+      "op": "remove",
+      "value": "domain:ddu66.ru",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2027-01-02"
+    },
+    {
+      "op": "remove",
+      "value": "domain:transiki.icu",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2027-01-02"
+    },
+    {
+      "op": "remove",
+      "value": "domain:pooldigitalmnpm.com",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/rkn-blocked",
+      "confidence": "high",
+      "date": "2027-01-02"
+    },
+    {
+      "op": "remove",
+      "value": "domain:steamstatic.com.8686c.com",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/steam",
+      "confidence": "high",
+      "date": "2027-01-02"
+    },
+    {
+      "op": "remove",
+      "value": "domain:steampowered.com.8686c.com",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/steam",
+      "confidence": "high",
+      "date": "2027-01-02"
+    },
+    {
+      "op": "remove",
+      "value": "domain:f3b7q2p3.ssl.hwcdn.net",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/steam",
+      "confidence": "high",
+      "date": "2027-01-02"
+    },
+    {
+      "op": "remove",
+      "value": "domain:ubistatic12-a.akamaihd.net",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/ubisoft",
+      "confidence": "high",
+      "date": "2027-01-02"
+    },
+    {
+      "op": "remove",
+      "value": "domain:ubistatic15-a.akamaihd.net",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/ubisoft",
+      "confidence": "high",
+      "date": "2027-01-02"
+    },
+    {
+      "op": "remove",
+      "value": "domain:gog-cdn-lumen.secure2.footprint.net",
+      "reason": "NXDOMAIN в dead_candidates",
+      "source": "dead_candidates",
+      "list": "geosite/gog",
+      "confidence": "high",
+      "date": "2027-01-02"
     }
   ]
 }
